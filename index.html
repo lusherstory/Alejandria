@@ -80,7 +80,7 @@ nav button{background:none;font-size:13px;color:var(--mu)}nav button.on{color:va
 textarea{resize:vertical;min-height:110px}.br{font:700 34px 'Cormorant Garamond',Georgia,serif;letter-spacing:.5px;margin:0 0 12px}
 </style></head><body>
 <div id="m"></div>
-<nav><button data-act="tab" data-t="home">🏠<br>Inicio</button><button data-act="tab" data-t="list">📚<br>Biblioteca</button><button data-act="add">➕<br>Agregar</button><button data-act="tab" data-t="games">🎮<br>Juegos</button><button data-act="tab" data-t="pub">👀<br>Compartida</button></nav>
+<nav><button data-act="tab" data-t="home">🏠<br>Inicio</button><button data-act="tab" data-t="list">📚<br>Biblioteca</button><button data-act="add">➕<br>Agregar</button><button data-act="tab" data-t="games">🎮<br>Juegos</button></nav>
 <div id="ov" class="ov" hidden><div class="sh" id="shc"></div></div>
 <script>
 const G={"Géneros":"Acción,Aventura,Comedia,Drama,Fantasía,Romance,Misterio,Terror,Thriller,Ciencia ficción,Slice of life,Sobrenatural,Psicológico,Tragedia,Histórico,Deportes,Música,Crimen,Western,Suspenso,Noir,Gótico,Melodrama,Comedia romántica,Comedia negra,Drama familiar,Drama psicológico,Aventura épica,Alta fantasía,Fantasía oscura,Fantasía urbana,Space opera,Ciencia ficción dura,Realismo mágico,Horror cósmico,Horror psicológico,Terror folclórico,Misterio policial,Whodunit,Romance histórico,Fantasía romántica,Fantasía épica,Ciencia ficción militar,Biopunk,Solarpunk,Retrofuturismo,Thriller político,Thriller legal,Thriller médico,Comedia de situación,Comedia absurda,Comedia escolar,Drama histórico,Drama político,Drama romántico,Terror gótico,Terror corporal,Terror de supervivencia,Slasher,Cozy mystery,Road trip,Coming of age,Heist,Grimdark,Sword and sorcery",
@@ -105,7 +105,10 @@ try{S=JSON.parse(localStorage.getItem('mt'))||S}catch(e){}
 if(!S.v){S.w.forEach(w=>{w.rating=(w.rating||0)*2;w.review=w.review||''});S.v=2}
 const DL=['Favorito','Más subestimado','Más sobrevalorado','Mayor impacto','Mejor protagonista','Mejor historia','Mejores peleas','Mejor romance','Mejor arte','Mejor villano','Mejor final','La más emotiva','La más divertida','Mejor mundo','Mejor secundario','Placer culposo','Me decepcionó','Para recomendar'];
 const fix=()=>{const g=S.grid=S.grid||{cells:[],labels:[],on:true,rows:3};g.rows=6;while(g.cells.length<18)g.cells.push(null);for(let i=0;i<18;i++)g.labels[i]=g.labels[i]||DL[i];S.lists=S.lists||[]};fix();
-const save=()=>{try{localStorage.setItem('mt',JSON.stringify(S))}catch(e){toast('⚠ No se pudo guardar (almacenamiento lleno). Haz una copia de seguridad.')}};
+let OW=false;try{if(location.hash==='#dueno')localStorage.setItem('mt_owner','1');OW=localStorage.getItem('mt_owner')==='1'||S.w.length>0||!!localStorage.getItem('mt_tk');if(OW)localStorage.setItem('mt_owner','1')}catch(e){OW=S.w.length>0}
+if(location.hash==='#amigo')OW=false;
+if(!OW)view='vh';
+const save=()=>{try{localStorage.setItem('mt',JSON.stringify(S))}catch(e){toast('⚠ No se pudo guardar (almacenamiento lleno). Haz una copia de seguridad.')}schedPub()};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=id=>S.w.find(w=>w.id==id),today=()=>new Date().toISOString().slice(0,10);
 const hue=t=>[...t].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
@@ -116,7 +119,7 @@ const pbar=w=>!w.read.length?'':`<u class="pb"><b style="width:${100*w.read.leng
 function toast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;z-index:40;font-size:14px;max-width:90%';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function ask(m,cb,v){const d=document.createElement('div');d.className='ov';d.style.cssText='z-index:30;align-items:center';d.innerHTML=`<div class="sh" style="border-radius:20px;padding:20px;max-width:340px"><p style="margin:0 0 10px">${esc(m)}</p>${v!==undefined?`<input id="ai" value="${esc(v)}">`:''}<div class="rb"><button id="a0">Cancelar</button><button id="a1" class="pri" style="margin:0">Aceptar</button></div></div>`;document.body.appendChild(d);d.querySelector('#a0').onclick=()=>d.remove();d.querySelector('#a1').onclick=()=>{const r=v!==undefined?d.querySelector('#ai').value:true;d.remove();cb(r)};if(v!==undefined)d.querySelector('#ai').focus()}
 function img(f,m,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};i.src=r.result};r.readAsDataURL(f)}
-function render(){$('#m').innerHTML=view==='home'?home():view==='games'?games():view==='pub'?pubV():list();document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view))}
+function render(){$('#m').innerHTML=view==='home'?home():view==='games'?games():view==='pub'?pubV():view==='vh'?visH():list();document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view))}
 function home(){
  const rd=S.w.reduce((a,w)=>a+w.read.length,0),td=new Date().getDay(),
  wk=D.map((d,i)=>{const l=S.w.filter(w=>w.day===i&&w.status!=='completado'&&w.status!=='abandonado');return `<div><small class="${i==td?'on':''}">${d}</small>${l.length>1?`<div class="mini" data-act="g:dy" data-i="${i}">${cov(l[0])}<i>+${l.length-1}</i></div>`:l.length?mini(l[0]):'<div class="mini e" data-act="add"></div>'}</div>`}).join(''),
@@ -124,12 +127,12 @@ function home(){
  tr=S.w.filter(w=>w.status==='leyendo'),nr=S.w.filter(w=>w.status==='completado'&&!w.rating),
  sm=w=>`<div class="tc" style="flex:0 0 110px">${mini(w,pbar(w))}<p style="font-size:13px">${esc(w.title)}</p></div>`,
  row=k=>{const l=S.w.filter(w=>w.status===k);return l.length?`<div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${ST[k]} <small>${l.length}</small></h3><small data-act="vall" data-k="${k}" style="color:var(--ac);cursor:pointer">Ver todo ›</small></div><div class="tr">${l.slice(0,20).map(sm).join('')}</div>`:''};
- return `<h1 class="br">📜 Alejandría</h1><small style="display:block;margin:-6px 0 12px">${S.w.length} obras · ${rd} capítulos leídos</small>${bkBanner()}${S.w.length?'':`<div class="rv">👀 ¿Vienes a ver una biblioteca?<button class="pri" data-act="tab" data-t="pub" style="margin-top:8px">Ver la biblioteca compartida</button></div>`}${hoy.length?`<div class="rv">📅 Hoy sale: <b>${hoy.map(w=>esc(w.title)).join(', ')}</b></div>`:''}
+ return `<h1 class="br">📜 Alejandría</h1><small style="display:block;margin:-6px 0 12px">${S.w.length} obras · ${rd} capítulos leídos</small>${bkBanner()}${hoy.length?`<div class="rv">📅 Hoy sale: <b>${hoy.map(w=>esc(w.title)).join(', ')}</b></div>`:''}
  <h3>Salen esta semana</h3><div class="wk">${wk}</div>
  <h3>Sigue tu lectura</h3>${tr.length?`<div class="tr">${tr.map(w=>`<div class="tc">${mini(w,pbar(w))}<div class="ctr"><button data-act="dec" data-id="${w.id}">−</button><b>${w.read.length}/${w.total}</b><button data-act="inc" data-id="${w.id}">+</button></div><p>${esc(w.title)}</p><small>${esc(w.type)}${w.day!=null?' · sale '+D[w.day]:''}</small></div>`).join('')}</div>`:'<small>Nada en lectura. Cambia el estado de una obra a “Leyendo” para verla aquí.</small>'}
  ${nr.length?`<h3>Califica lo que terminaste</h3><div class="tr">${nr.slice(0,20).map(sm).join('')}</div>`:''}
  ${['pausa','planeado','completado','abandonado','none'].map(row).join('')}`}
-function list(){return `<h2>Mi biblioteca</h2><input id="lq" placeholder="Buscar por título o género…" value="${esc(lq)}"><div class="chips">${['all','fav',...Object.keys(ST)].map(k=>`<button class="chip ${filt===k?'on':''}" data-act="filt" data-k="${k}">${k==='all'?'Todos':k==='fav'?'❤ Favoritas':ST[k]}</button>`).join('')}</div><select id="ls"><option value="rec" ${srt==='rec'?'selected':''}>Más recientes</option><option value="nom" ${srt==='nom'?'selected':''}>Título A–Z</option><option value="nota" ${srt==='nota'?'selected':''}>Mejor nota</option></select><div id="lg" class="gr" style="margin-top:14px">${lgrid()}</div><div class="rb" style="margin-top:26px"><button data-act="exp">⬇ Copia de seguridad</button><button data-act="imp">⬆ Restaurar</button><button data-act="pst">📋 Pegar lista</button></div>${S.w.some(w=>w.imp&&w.enr===undefined)?`<button class="pri" data-act="enr">🔎 Completar ${S.w.filter(w=>w.imp&&w.enr===undefined).length} obras con AniList</button>`:''}<small>${S.bk?'Última copia: '+new Date(S.bk).toLocaleDateString():'Aún sin copias de seguridad'}</small><h3>Ajustes</h3><small>Color</small><div class="chips">${['#0f766e','#d81b60','#7c3aed','#2563eb','#ea580c'].map(c=>`<button class="dot" data-act="ac" data-c="${c}" style="background:${c}"></button>`).join('')}</div><small>Tema</small><div class="chips">${[['auto','Auto'],['light','Claro'],['dark','Oscuro']].map(([k,n])=>`<button class="chip ${(S.th||'auto')===k?'on':''}" data-act="th" data-k="${k}">${n}</button>`).join('')}</div><h3>Compartir con amigos</h3><small>Quien tenga el enlace de la app podrá ver esta lista (solo lectura).</small><div class="chips"><button class="chip ${S.pubRev?'on':''}" data-act="prv">Incluir mis reseñas</button></div><button class="pri" data-act="pexp">📤 Preparar biblioteca pública</button><input type="file" id="fi" accept=".json" hidden>`}
+function list(){return `<h2>Mi biblioteca</h2><input id="lq" placeholder="Buscar por título o género…" value="${esc(lq)}"><div class="chips">${['all','fav',...Object.keys(ST)].map(k=>`<button class="chip ${filt===k?'on':''}" data-act="filt" data-k="${k}">${k==='all'?'Todos':k==='fav'?'❤ Favoritas':ST[k]}</button>`).join('')}</div><select id="ls"><option value="rec" ${srt==='rec'?'selected':''}>Más recientes</option><option value="nom" ${srt==='nom'?'selected':''}>Título A–Z</option><option value="nota" ${srt==='nota'?'selected':''}>Mejor nota</option></select><div id="lg" class="gr" style="margin-top:14px">${lgrid()}</div><div class="rb" style="margin-top:26px"><button data-act="exp">⬇ Copia de seguridad</button><button data-act="imp">⬆ Restaurar</button><button data-act="pst">📋 Pegar lista</button></div>${S.w.some(w=>w.imp&&w.enr===undefined)?`<button class="pri" data-act="enr">🔎 Completar ${S.w.filter(w=>w.imp&&w.enr===undefined).length} obras con AniList</button>`:''}<small>${S.bk?'Última copia: '+new Date(S.bk).toLocaleDateString():'Aún sin copias de seguridad'}</small><h3>Ajustes</h3><small>Color</small><div class="chips">${['#0f766e','#d81b60','#7c3aed','#2563eb','#ea580c'].map(c=>`<button class="dot" data-act="ac" data-c="${c}" style="background:${c}"></button>`).join('')}</div><small>Tema</small><div class="chips">${[['auto','Auto'],['light','Claro'],['dark','Oscuro']].map(([k,n])=>`<button class="chip ${(S.th||'auto')===k?'on':''}" data-act="th" data-k="${k}">${n}</button>`).join('')}</div><h3>Publicación para tus amigos</h3>${TK()?`<small>✓ Activa. Todo lo que cambies se publica solo.${S.lp?' Última vez: '+new Date(S.lp).toLocaleString():''}</small><div class="rb"><button data-act="pnow">Publicar ahora</button><button data-act="tkx">Quitar token</button></div>`:`<small>Tus amigos verán tu biblioteca, solo lectura, en este mismo enlace. Pega un token de GitHub limitado a este repositorio con permiso Contents: Read and write.</small><input id="tk" type="password" placeholder="github_pat_…" autocomplete="off"><button class="pri" data-act="tks">Activar publicación automática</button>`}<input type="file" id="fi" accept=".json" hidden>`}
 function lgrid(){const l=S.w.filter(w=>(filt==='all'||(filt==='fav'?w.fav:w.status===filt))&&(w.title+' '+w.genres.join(' ')).toLowerCase().includes(lq.toLowerCase())).sort((a,b)=>srt==='nom'?a.title.localeCompare(b.title):srt==='nota'?b.rating-a.rating:b.id-a.id);
  return l.length?l.map(w=>`<div class="gi">${mini(w,`<em class="bd">${ST[w.status]}</em>`+pbar(w)+(w.fav?'<i>❤</i>':''))}<p>${esc(w.title)}</p>${w.rating?`<small>★ ${w.rating}</small>`:''}</div>`).join(''):'<small>Nada por aquí.</small>'}
 
@@ -221,16 +224,34 @@ function pubLoad(){fetch('biblioteca.json?t='+Date.now()).then(r=>r.ok?r.json():
 const pubList=()=>PUB.w.map((w,i)=>[w,i]).filter(([w])=>(pf==='all'||(pf==='fav'?w.f:w.s===pf))&&(w.t+' '+(w.g||[]).join(' ')).toLowerCase().includes(pq.toLowerCase()));
 const pubGrid=()=>pubList().map(([w,i])=>`<div class="gi" data-act="pv" data-i="${i}"><div class="mini" style="margin-top:0">${cov({title:w.t,cover:w.c})}<em class="bd">${ST[w.s]||''}</em>${w.f?'<i>❤</i>':''}${w.r?`<u class="pb"><b style="width:${Math.min(100,100*w.r/w.n)}%"></b></u>`:''}</div><p>${esc(w.t)}</p>${w.k?`<small>★ ${w.k}</small>`:''}</div>`).join('')||'<small>Nada por aquí.</small>';
 function pubV(){
- if(!PUB){pubLoad();return '<h2>👀 Biblioteca compartida</h2><small>Cargando…</small>'}
- if(PUB.err)return `<h2>👀 Biblioteca compartida</h2>${S.w.length?`<p>Esta pestaña muestra la lista <b>publicada</b> en internet, no la que tienes en el teléfono. Aún no has publicado la tuya.</p><button class="pri" data-act="pexp">📤 Preparar biblioteca pública</button><small style="display:block;margin-top:8px">Cuando tengas el archivo biblioteca.json, súbelo al repositorio de GitHub.</small>`:'<small>Todavía no hay una biblioteca publicada (o no hay conexión).</small>'}`;
- return `<h2>👀 Biblioteca de ${esc(PUB.owner)}</h2><small>${PUB.w.length} obras · actualizada ${new Date(PUB.updated).toLocaleDateString()}</small><input id="pbq" placeholder="Buscar por título o género…" value="${esc(pq)}" style="margin-top:10px"><div class="chips">${['all','fav',...Object.keys(ST)].map(k=>`<button class="chip ${pf===k?'on':''}" data-act="pf" data-k="${k}">${k==='all'?'Todos':k==='fav'?'❤ Favoritas':ST[k]}</button>`).join('')}</div><div id="pbg" class="gr">${pubGrid()}</div>`}
+ if(!PUB){pubLoad();return '<h2>📚 Biblioteca compartida</h2><small>Cargando…</small>'}
+ if(PUB.err)return '<h2>📚 Biblioteca</h2><small>Todavía no hay una biblioteca publicada (o no hay conexión).</small>';
+ return `<h2>📚 Biblioteca de ${esc(PUB.owner)}</h2><small>${PUB.w.length} obras · actualizada ${new Date(PUB.updated).toLocaleDateString()}</small><input id="pbq" placeholder="Buscar por título o género…" value="${esc(pq)}" style="margin-top:10px"><div class="chips">${['all','fav',...Object.keys(ST)].map(k=>`<button class="chip ${pf===k?'on':''}" data-act="pf" data-k="${k}">${k==='all'?'Todos':k==='fav'?'❤ Favoritas':ST[k]}</button>`).join('')}</div><div id="pbg" class="gr">${pubGrid()}</div>`}
 function pubD(i){const w=PUB.w[i],d=document.createElement('div');d.className='ov';d.style.zIndex=30;
  d.innerHTML=`<div class="sh" style="padding:0 16px 20px"><div class="tb"><button data-x="1">✕ Cerrar</button></div><div class="hd"><div class="mini" style="margin:0">${cov({title:w.t,cover:w.c})}</div><div><h2>${esc(w.t)}</h2><small>${esc(w.y)} · ${esc(w.p||'')}</small><br><b>${ST[w.s]||''}</b></div></div><p>Progreso: <b>${w.r||0}/${w.n}</b>${w.k?` · Nota: <b>★ ${w.k} / 10</b>`:''}</p><div class="chips">${(w.g||[]).map(g=>`<span class="chip">${esc(g)}</span>`).join('')}</div>${w.rv?`<div class="rv">${rich(w.rv)}</div>`:''}</div>`;
  document.body.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.dataset.x)d.remove()}}
-async function pubExport(){const w=[...S.w].sort((a,b)=>b.id-a.id).map(x=>({t:x.title,y:x.type,n:x.total,r:x.read.length,s:x.status,k:x.rating||0,f:x.fav?1:0,g:x.genres,p:x.pub,c:/^https?:/.test(x.cover)?x.cover:'',...(S.pubRev&&x.review?{rv:x.review}:{})}));
- const f=new File([JSON.stringify({v:1,owner:S.name||'lusher',updated:new Date().toISOString(),w})],'biblioteca.json',{type:'application/json'});
- try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'biblioteca.json'});else{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click()}}catch(e){if(e.name==='AbortError')return}
- toast('Listo: sube biblioteca.json al repositorio')}
+const TK=()=>{try{return localStorage.getItem('mt_tk')||''}catch(e){return ''}};
+let pubT;function schedPub(){if(!TK())return;clearTimeout(pubT);pubT=setTimeout(pubNow,4000)}
+function pubData(){const L=[...S.w].sort((a,b)=>b.id-a.id),pos=new Map(L.map((x,i)=>[x.id,i])),g=S.grid;
+ return JSON.stringify({v:2,owner:S.name||'lusher',updated:new Date().toISOString(),w:L.map(x=>({t:x.title,y:x.type,n:x.total,r:x.read.length,s:x.status,k:x.rating||0,f:x.fav?1:0,g:x.genres,p:x.pub,u:x.tier||'',c:/^https?:/.test(x.cover)?x.cover:'',...(x.review?{rv:x.review}:{})})),gx:g.cells.slice(0,18).map((id,i)=>({l:g.labels[i],i:pos.has(id)?pos.get(id):-1}))})}
+async function pubNow(loud){const tk=TK();if(!tk)return;const pr=location.hostname.endsWith('github.io')?[location.hostname.split('.')[0],location.pathname.split('/')[1]||location.hostname]:['lusherstory','Alejandria'],u=`https://api.github.com/repos/${pr[0]}/${pr[1]}/contents/biblioteca.json`,h={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};
+ try{const g=await fetch(u,{headers:h}),sha=g.ok?(await g.json()).sha:undefined,r=await fetch(u,{method:'PUT',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify({message:'Actualiza biblioteca',content:btoa(unescape(encodeURIComponent(pubData()))),sha})});
+  if(!r.ok)throw 0;S.lp=Date.now();try{localStorage.setItem('mt',JSON.stringify(S))}catch(e){}if(loud)toast('Publicado ✓');if(view==='list')render()}
+ catch(e){toast('No se pudo publicar: revisa el token y la conexión')}}
+function visH(){
+ if(!PUB){pubLoad();return '<h1 class="br">📜 Alejandría</h1><small>Cargando…</small>'}
+ if(PUB.err)return '<h1 class="br">📜 Alejandría</h1><small>Todavía no hay una biblioteca publicada (o no hay conexión).</small>';
+ const A=PUB.w.map((w,i)=>[w,i]),card=([w,i])=>`<div class="tc" style="flex:0 0 110px" data-act="pv" data-i="${i}"><div class="mini" style="margin-top:0">${cov({title:w.t,cover:w.c})}${w.k?`<em class="bd">★ ${w.k}</em>`:''}</div><p style="font-size:13px">${esc(w.t)}</p></div>`,
+ row=(t,l)=>l.length?`<h3>${t}</h3><div class="tr">${l.slice(0,15).map(card).join('')}</div>`:'',
+ gx=(PUB.gx||[]).filter(c=>c.i>=0),
+ tiers=TR.map(([k,c])=>{const l=A.filter(([w])=>w.u===k);return l.length?`<div class="tr2"><b style="background:${c}">${k}</b><div>${l.map(([w,i])=>`<div class="mn" data-act="pv" data-i="${i}">${cov({title:w.t,cover:w.c})}</div>`).join('')}</div></div>`:''}).join(''),
+ rv=A.filter(([w])=>w.rv).slice(0,5);
+ return `<h1 class="br">📜 Alejandría</h1><small style="display:block;margin:-6px 0 12px">Biblioteca de ${esc(PUB.owner)} · ${PUB.w.length} obras · actualizada ${new Date(PUB.updated).toLocaleDateString()}</small>
+ ${row('❤ Recomendadas',A.filter(([w])=>w.f))}
+ ${gx.length?`<h3>Mi gusto</h3><div class="g3">${gx.map(c=>{const w=PUB.w[c.i];return `<div class="cell"><div class="cimg" data-act="pv" data-i="${c.i}">${cov({title:w.t,cover:w.c})}</div><div class="lb">${esc(c.l)}</div></div>`}).join('')}</div>`:''}
+ ${row('⭐ Mejor puntuadas',A.filter(([w])=>w.k>=8).sort((a,b)=>b[0].k-a[0].k))}
+ ${tiers?`<h3>Tier list</h3>${tiers}`:''}
+ ${rv.length?`<h3>Reseñas</h3>${rv.map(([w,i])=>`<div class="rv"><b data-act="pv" data-i="${i}">${esc(w.t)}</b> ${w.k?'★ '+w.k:''}<p style="margin:6px 0 0">${rich(w.rv)}</p></div>`).join('')}`:''}`}
 async function backup(){const f=new File([JSON.stringify(S)],'alejandria-'+today()+'.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Copia de Alejandría'});else{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click()}}catch(e){if(e.name==='AbortError')return}
  S.bk=Date.now();save();toast('Copia lista ✓');render()}
@@ -274,7 +295,7 @@ document.addEventListener('click',e=>{
  if(e.target.classList.contains('sp')){e.target.classList.toggle('on');return}
  const t=e.target.closest('[data-act]');if(!t)return;
  const a=t.dataset.act,id=t.dataset.id,w=get(id||cur);
- if(a==='tab'){view=t.dataset.t;if(view==='pub')PUB=null;render()}
+ if(a==='tab'){view=t.dataset.t;render()}
  else if(a==='add')form();
  else if(a==='open')openD(id);
  else if(a==='name')ask('Tu nombre',n=>{if(n.trim()){S.name=n.trim();save();render()}},S.name);
@@ -303,8 +324,9 @@ document.addEventListener('click',e=>{
  else if(a==='vall'){filt=t.dataset.k;view='list';render()}
  else if(a==='pf'){pf=t.dataset.k;render()}
  else if(a==='pv')pubD(+t.dataset.i);
- else if(a==='prv'){S.pubRev=!S.pubRev;save();render()}
- else if(a==='pexp')return pubExport();
+ else if(a==='tks'){const v=$('#tk').value.trim();if(!/^(github_pat_|ghp_)/.test(v))return toast('Ese no parece un token de GitHub');try{localStorage.setItem('mt_tk',v);localStorage.setItem('mt_owner','1')}catch(e){}pubNow(true);render()}
+ else if(a==='tkx'){try{localStorage.removeItem('mt_tk')}catch(e){}render()}
+ else if(a==='pnow')pubNow(true);
  else if(a==='enr')return enrich();
  else if(a==='close')closeO();
  else if(a==='exp')return backup()
@@ -331,6 +353,7 @@ document.addEventListener('change',e=>{
  ask('Esto reemplaza tu biblioteca actual por la copia ('+d.w.length+' obras). ¿Continuar?',()=>{S=d;fix();save();render()})}catch(e){toast('Archivo no válido')}})}
  else if(t.dataset.f){const w=get(cur);w[t.dataset.f]=t.dataset.f==='reads'?Math.max(0,+t.value||0):t.value;save()}
 });
+if(!OW)document.querySelector('nav').innerHTML='<button data-act="tab" data-t="vh">🏠<br>Inicio</button><button data-act="tab" data-t="pub">📚<br>Biblioteca</button>';
 document.documentElement.dataset.theme=S.th||'auto';try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if(S.ac)document.documentElement.style.setProperty('--ac',S.ac);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
