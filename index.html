@@ -115,12 +115,18 @@ nav.v{max-width:320px}
 .rt{position:absolute;left:6px;top:6px;background:#000a;color:#fff;font:800 11px 'Plus Jakarta Sans',sans-serif;border-radius:999px;padding:3px 9px;font-style:normal;backdrop-filter:blur(6px)}
 .hs{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#ffffffcc;font-size:13px;line-height:1.45;margin:8px 0 0}
 .rvh{display:flex;gap:10px;align-items:center}
+nav.v{max-width:320px}
+.logo{display:flex;align-items:center;gap:12px}.lm{width:46px;height:46px;flex:none;border-radius:15px;background:linear-gradient(135deg,var(--ac),#7c3aed);color:#fff;display:grid;place-items:center;box-shadow:0 10px 20px -8px var(--ac)}
+.lt{font:700 33px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:.3px}.ls{font-size:10.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--mu);margin-top:5px;font-weight:700}
+.vt{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:3px;margin:16px 0 0;width:max-content}.vt button{background:none;padding:8px 18px;border-radius:999px;color:var(--mu)}.vt button.on{background:var(--tx);color:var(--bg)}
+.shuf{display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;box-shadow:0 8px 16px -8px var(--ac)}
+.sw{text-align:center;margin-top:30px}.sw small{cursor:pointer}
 @media(min-width:600px){.gr{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:900px){
  nav.v{max-width:none}.gc2{min-height:240px}.gm{max-width:780px}
  #m{max-width:1240px;margin:0 0 0 232px;padding:36px 48px 60px}
  nav{top:0;left:0;right:auto;bottom:0;width:232px;max-width:none;flex-direction:column;justify-content:flex-start;gap:6px;padding:24px 14px;border-radius:0;border:0;border-right:1px solid var(--bd);box-shadow:none;margin:0}
- .brand{display:block;font:700 28px 'Cormorant Garamond',Georgia,serif;padding:6px 14px 22px}
+ .brand{display:block;padding:6px 10px 24px}.brand .lt{font-size:26px}.brand .lm{width:40px;height:40px}.brand .ls{display:none}
  nav button{flex-direction:row;gap:12px;font-size:15px;padding:10px 14px;border-radius:16px;flex:none;justify-content:flex-start}
  nav .ni,nav .nadd .ni{width:auto;height:auto;background:none;box-shadow:none}nav button.on{background:var(--cd)}nav .nadd .ni{color:var(--ac)}
  .tr{margin:0 -48px;padding:4px 48px 14px}.tc{flex:0 0 150px}
@@ -157,9 +163,10 @@ try{S=JSON.parse(localStorage.getItem('mt'))||S}catch(e){}
 if(!S.v){S.w.forEach(w=>{w.rating=(w.rating||0)*2;w.review=w.review||''});S.v=2}
 const DL=['Favorito','Más subestimado','Más sobrevalorado','Mayor impacto','Mejor protagonista','Mejor historia','Mejores peleas','Mejor romance','Mejor arte','Mejor villano','Mejor final','La más emotiva','La más divertida','Mejor mundo','Mejor secundario','Placer culposo','Me decepcionó','Para recomendar'];
 const fix=()=>{const g=S.grid=S.grid||{cells:[],labels:[],on:true,rows:3};g.rows=6;while(g.cells.length<18)g.cells.push(null);for(let i=0;i<18;i++)g.labels[i]=g.labels[i]||DL[i];S.lists=S.lists||[]};fix();
-let OW=false;try{if(location.hash==='#dueno')localStorage.setItem('mt_owner','1');OW=localStorage.getItem('mt_owner')==='1'||S.w.length>0||!!localStorage.getItem('mt_tk');if(OW)localStorage.setItem('mt_owner','1')}catch(e){OW=S.w.length>0}
-if(location.hash==='#amigo')OW=false;
-if(!OW)view='vh';
+let ROLE=null;try{const h=location.hash,L=localStorage;let r=L.getItem('mt_role');if(h==='#dueno')r='dueno';else if(h==='#amigo1')r='a1';else if(h==='#amigo2')r='a2';if(!r&&(S.w.length||L.getItem('mt_tk')||L.getItem('mt_owner')==='1'))r='dueno';if(r)L.setItem('mt_role',r);ROLE=['dueno','a1','a2'].includes(r)?r:null}catch(e){ROLE=S.w.length?'dueno':null}
+if(location.hash==='#amigo')ROLE='a1';
+const OW=ROLE==='dueno'||ROLE==='a2',IS_D=ROLE==='dueno';
+if(!ROLE)view='role';else if(!OW)view='vh';
 const save=()=>{try{localStorage.setItem('mt',JSON.stringify(S))}catch(e){toast('⚠ No se pudo guardar (almacenamiento lleno). Haz una copia de seguridad.')}schedPub()};
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=id=>S.w.find(w=>w.id==id),today=()=>new Date().toISOString().slice(0,10);
@@ -167,15 +174,16 @@ const hue=t=>[...t].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
 const cov=w=>`<div class="cv" style="background:linear-gradient(135deg,hsl(${hue(w.title)} 55% 42%),hsl(${hue(w.title)+40} 55% 22%))"><span class="l1">${esc(w.title[0]||'?')}</span><span class="ph2">${esc(w.title)}</span>${w.cover?`<img src="${esc(w.cover)}" alt="" onerror="this.remove()">`:''}</div>`;
 const mini=(w,x='')=>`<div class="mini" data-act="open" data-id="${w.id}">${cov(w)}${x}</div>`;
 
-const IC={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',list:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',plus:'<path d="M12 5v14M5 12h14"/>',game:'<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6l-.6 5.5A3 3 0 0 0 5.1 17.4L7 15h10l1.9 2.4a3 3 0 0 0 3-3.3l-.6-5.5A4 4 0 0 0 17.3 5z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',heart:'<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',rows:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'},
+const IC={home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',list:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',plus:'<path d="M12 5v14M5 12h14"/>',game:'<path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6l-.6 5.5A3 3 0 0 0 5.1 17.4L7 15h10l1.9 2.4a3 3 0 0 0 3-3.3l-.6-5.5A4 4 0 0 0 17.3 5z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',heart:'<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',rows:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',shuffle:'<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'},
 I=(n,s=22,f='none')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${f}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`,
 SC={none:'#9a9aae',planeado:'#3b82f6',leyendo:'#22c55e',completado:'#a855f7',pausa:'#f59e0b',abandonado:'#ef4444'},
 sec=(t,n,k)=>`<div class="sec"><h3>${t}${n!=null?` <small>${n}</small>`:''}</h3>${k?`<small class="all" data-act="vall" data-k="${k}">Ver todo ›</small>`:''}</div>`,
+logo=(sub='Archivo de lecturas')=>`<div class="logo"><span class="lm">${I('list',22)}</span><div><div class="lt">Alejandría</div><div class="ls">${esc(sub)}</div></div></div>`,
 pbar=w=>!w.read.length?'':`<u class="pb"><b style="width:${100*w.read.length/w.total}%"></b></u>`,avt=()=>S.av?`<img src="${S.av}" alt="">`:esc(S.name[0]||'?').toUpperCase(),rich=t=>esc(t).replace(/\|\|([\s\S]+?)\|\|/g,'<span class="sp">$1</span>').replace(/\n/g,'<br>');
 function toast(m){const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:20px;z-index:40;font-size:14px;max-width:90%';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function ask(m,cb,v){const d=document.createElement('div');d.className='ov';d.style.cssText='z-index:30;align-items:center';d.innerHTML=`<div class="sh" style="border-radius:20px;padding:20px;max-width:340px"><p style="margin:0 0 10px">${esc(m)}</p>${v!==undefined?`<input id="ai" value="${esc(v)}">`:''}<div class="rb"><button id="a0">Cancelar</button><button id="a1" class="pri" style="margin:0">Aceptar</button></div></div>`;document.body.appendChild(d);d.querySelector('#a0').onclick=()=>d.remove();d.querySelector('#a1').onclick=()=>{const r=v!==undefined?d.querySelector('#ai').value:true;d.remove();cb(r)};if(v!==undefined)d.querySelector('#ai').focus()}
 function img(f,m,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};i.src=r.result};r.readAsDataURL(f)}
-function render(){$('#m').innerHTML=view==='home'?home():view==='games'?games():view==='pub'?pubV():view==='vh'?visH():list();document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view))}
+function render(){$('#m').innerHTML=view==='role'?roleV():view==='home'?home():view==='games'?games():view==='pub'?pubV():view==='vh'?visH():list();document.querySelectorAll('nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===view||(ROLE==='a2'&&b.dataset.t==='vh'&&view==='pub')))}
 function home(){
  const rd=S.w.reduce((a,w)=>a+w.read.length,0),td=new Date().getDay(),act=w=>!['completado','abandonado'].includes(w.status),
  wk=D.map((d,i)=>{const l=S.w.filter(w=>w.day===i&&act(w));return `<div><small class="${i==td?'on':''}">${d}</small>${l.length>1?`<div class="mini" data-act="g:dy" data-i="${i}">${cov(l[0])}<i>+${l.length-1}</i></div>`:l.length?mini(l[0]):'<div class="mini e" data-act="add"></div>'}</div>`}).join(''),
@@ -185,7 +193,7 @@ function home(){
  row=k=>{const l=S.w.filter(w=>w.status===k);return l.length?sec(ST[k],l.length,k)+`<div class="tr">${l.slice(0,20).map(sm).join('')}</div>`:''},
  h=tr[0],nx=h?(()=>{let n=1;while(h.read.includes(n))n++;return n})():0,
  hero=h?`<div class="hero">${h.cover?`<div class="hbg" style="background-image:url('${esc(h.cover)}')"></div>`:''}<div class="hin"><div class="mini hc" data-act="open" data-id="${h.id}">${cov(h)}</div><div class="hi"><span class="ey">Continúa leyendo</span><h2>${esc(h.title)}</h2><small>${esc(h.type)} · ${h.read.length}/${h.total}</small><div class="bar big"><b style="width:${100*h.read.length/h.total}%"></b></div><div class="hb">${nx<=h.total?`<button class="pri2" data-act="inc" data-id="${h.id}">${I('plus',16)} Cap. ${nx}</button>`:''}<button class="gh" data-act="open" data-id="${h.id}">Abrir</button></div></div></div></div>`:`<div class="rv">Nada en lectura todavía. Abre una obra y márcala como <b>Leyendo</b> para verla aquí.</div>`;
- return `<div class="top"><div><h1 class="br">📜 Alejandría</h1><div class="sub">Tu archivo de lecturas</div></div></div>
+ return `<div class="top">${logo()}</div>
  <div class="stats"><span><b>${S.w.length}</b> obras</span><span><b>${rd}</b> capítulos leídos</span><span><b>${S.w.filter(w=>w.status==='completado').length}</b> completadas</span></div>
  <div class="search" data-act="gosearch">${I('search',18)}<span>Buscar en tu biblioteca…</span></div>
  ${bkBanner()}${hero}${hoy.length?`<div class="rv">📅 Hoy sale: <b>${hoy.map(w=>esc(w.title)).join(', ')}</b></div>`:''}
@@ -198,7 +206,7 @@ function list(){const cnt=k=>k==='all'?S.w.length:k==='fav'?S.w.filter(w=>w.fav)
  <div class="sbox">${I('search',18)}<input id="lq" placeholder="Buscar título o género…" value="${esc(lq)}"></div>
  <div class="chips scroll">${['all','fav',...Object.keys(ST)].map(k=>`<button class="chip ${filt===k?'on':''}" data-act="filt" data-k="${k}">${k==='all'?'Todos':k==='fav'?'❤ Favoritas':ST[k]}<i>${cnt(k)}</i></button>`).join('')}</div>
  <div class="srow"><small>${S.w.length} obras</small><select id="ls"><option value="rec" ${srt==='rec'?'selected':''}>Más recientes</option><option value="nom" ${srt==='nom'?'selected':''}>Título A–Z</option><option value="nota" ${srt==='nota'?'selected':''}>Mejor nota</option></select></div>
- <div id="lg" class="${S.lv==='l'?'lst':'gr'}">${lgrid()}</div><div class="card sets"><div class="rb"><button data-act="exp">⬇ Copia de seguridad</button><button data-act="imp">⬆ Restaurar</button><button data-act="pst">📋 Pegar lista</button></div>${S.w.some(w=>w.imp&&w.ev!==2)?`<button class="pri" data-act="enr">🔎 Completar ${S.w.filter(w=>w.imp&&w.ev!==2).length} obras con AniList</button>`:''}<small>${S.bk?'Última copia: '+new Date(S.bk).toLocaleDateString('es'):'Aún sin copias de seguridad'}</small><h3>Ajustes</h3><small>Color</small><div class="chips">${['#e11d74','#0f766e','#7c3aed','#2563eb','#ea580c','#16a34a'].map(c=>`<button class="dot" data-act="ac" data-c="${c}" style="background:${c}"></button>`).join('')}</div><small>Tema</small><div class="chips">${[['auto','Auto'],['light','Claro'],['dark','Oscuro']].map(([k,n])=>`<button class="chip ${(S.th||'auto')===k?'on':''}" data-act="th" data-k="${k}">${n}</button>`).join('')}</div><h3>Publicación para tus amigos</h3>${TK()?`<small>✓ Activa. Todo lo que cambies se publica solo.${S.lp?' Última vez: '+new Date(S.lp).toLocaleString():''}</small><div class="rb"><button data-act="pnow">Publicar ahora</button><button data-act="tkx">Quitar token</button></div>`:`<small>Tus amigos verán tu biblioteca, solo lectura, en este mismo enlace. Pega un token de GitHub limitado a este repositorio con permiso Contents: Read and write.</small><input id="tk" type="password" placeholder="github_pat_…" autocomplete="off"><button class="pri" data-act="tks">Activar publicación automática</button>`}</div><input type="file" id="fi" accept=".json" hidden>`}
+ <div id="lg" class="${S.lv==='l'?'lst':'gr'}">${lgrid()}</div><div class="card sets"><div class="rb"><button data-act="exp">⬇ Copia de seguridad</button><button data-act="imp">⬆ Restaurar</button><button data-act="pst">📋 Pegar lista</button></div>${S.w.some(w=>w.imp&&w.ev!==2)?`<button class="pri" data-act="enr">🔎 Completar ${S.w.filter(w=>w.imp&&w.ev!==2).length} obras con AniList</button>`:''}<small>${S.bk?'Última copia: '+new Date(S.bk).toLocaleDateString('es'):'Aún sin copias de seguridad'}</small><h3>Ajustes</h3><small>Color</small><div class="chips">${['#e11d74','#0f766e','#7c3aed','#2563eb','#ea580c','#16a34a'].map(c=>`<button class="dot" data-act="ac" data-c="${c}" style="background:${c}"></button>`).join('')}</div><small>Tema</small><div class="chips">${[['auto','Auto'],['light','Claro'],['dark','Oscuro']].map(([k,n])=>`<button class="chip ${(S.th||'auto')===k?'on':''}" data-act="th" data-k="${k}">${n}</button>`).join('')}</div>${IS_D?`<h3>Publicación para tus amigos</h3>${TK()?`<small>✓ Activa. Todo lo que cambies se publica solo.${S.lp?' Última vez: '+new Date(S.lp).toLocaleString():''}</small><div class="rb"><button data-act="pnow">Publicar ahora</button><button data-act="tkx">Quitar token</button></div>`:`<small>Tus amigos verán tu biblioteca, solo lectura, en este mismo enlace. Pega un token de GitHub limitado a este repositorio con permiso Contents: Read and write.</small><input id="tk" type="password" placeholder="github_pat_…" autocomplete="off"><button class="pri" data-act="tks">Activar publicación automática</button>`}`:''}${ROLE==='a2'?`<h3>Modo</h3><small>Estás en modo Amigo 2: tu biblioteca es solo tuya y se guarda en este dispositivo.</small><button style="margin-top:8px" data-act="chrole">Cambiar de modo</button>`:''}</div><input type="file" id="fi" accept=".json" hidden>`}
 function lgrid(){const l=S.w.filter(w=>(filt==='all'||(filt==='fav'?w.fav:w.status===filt))&&(w.title+' '+w.genres.join(' ')).toLowerCase().includes(lq.toLowerCase())).sort((a,b)=>srt==='nom'?a.title.localeCompare(b.title):srt==='nota'?b.rating-a.rating:b.id-a.id);
  if(!l.length)return '<small>Nada por aquí.</small>';
  if(S.lv==='l')return l.map(w=>`<div class="lr" data-act="open" data-id="${w.id}"><div class="mini">${cov(w)}</div><div class="li"><b>${esc(w.title)}</b><small>${esc(w.type)} · <i class="dt" style="--sc:${SC[w.status]}"></i>${ST[w.status]}${w.rating?' · ★ '+w.rating:''}</small><div class="bar"><b style="width:${Math.min(100,100*w.read.length/w.total)}%"></b></div></div><button class="qp2" data-act="inc" data-id="${w.id}">${w.read.length}/${w.total}<span>+</span></button></div>`).join('');
@@ -305,14 +313,14 @@ async function enrich(){if(enrRun){enrRun=false;return}
   if(k%5===0)save();await new Promise(r=>setTimeout(r,800))}
  enrRun=false;bar.remove();save();render();toast(fail?'Se interrumpió (sin conexión o límite de AniList). Toca de nuevo para seguir.':`Listo: ${ok} completadas, ${k-ok} sin coincidencia`)}
 let PUB=null,pf='all',pq='';
-function pubLoad(){fetch('biblioteca.json?t='+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(j=>{PUB=j;render()}).catch(()=>{PUB={err:1};render()})}
+function pubLoad(){fetch('biblioteca.json?t='+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(j=>{PUB=j;DS.ord=null;render()}).catch(()=>{PUB={err:1};render()})}
 const pubList=()=>PUB.w.map((w,i)=>[w,i]).filter(([w])=>(pf==='all'||(pf==='fav'?w.f:w.s===pf))&&(w.t+' '+(w.g||[]).join(' ')).toLowerCase().includes(pq.toLowerCase()));
 const pubGrid=()=>pubList().map(([w,i])=>`<div class="gi" data-act="pv" data-i="${i}"><div class="mini">${cov({title:w.t,cover:w.c})}<em class="bd" style="--sc:${SC[w.s]||'#999'}">${ST[w.s]||''}</em>${w.f?'<i>❤</i>':''}${w.r?`<u class="pb"><b style="width:${Math.min(100,100*w.r/w.n)}%"></b></u>`:''}</div><p>${esc(w.t)}</p><small>${w.k?'★ '+w.k:w.r+'/'+w.n}</small></div>`).join('')||'<small>Nada por aquí.</small>';
 function pubV(){
  if(!PUB){pubLoad();return '<div class="ph"><h2>Biblioteca</h2></div><small>Cargando…</small>'}
  if(PUB.err)return '<div class="ph"><h2>Biblioteca</h2></div><small>Todavía no hay una biblioteca publicada (o no hay conexión).</small>';
  const cnt=k=>k==='all'?PUB.w.length:k==='fav'?PUB.w.filter(w=>w.f).length:PUB.w.filter(w=>w.s===k).length;
- return `<div class="ph"><h2>Biblioteca</h2><small>de ${esc(PUB.owner)}</small></div><div class="sbox">${I('search',18)}<input id="pbq" placeholder="Buscar título o género…" value="${esc(pq)}"></div><div class="chips scroll">${['all','fav',...Object.keys(ST)].filter(k=>k==='all'||cnt(k)).map(k=>`<button class="chip ${pf===k?'on':''}" data-act="pf" data-k="${k}">${k==='all'?'Todos':k==='fav'?'❤ Favoritas':ST[k]}<i>${cnt(k)}</i></button>`).join('')}</div><div id="pbg" class="gr">${pubGrid()}</div>`}
+ return `${vtabs()}<div class="ph"><h2>Biblioteca</h2><small>de ${esc(PUB.owner)}</small></div><div class="sbox">${I('search',18)}<input id="pbq" placeholder="Buscar título o género…" value="${esc(pq)}"></div><div class="chips scroll">${['all','fav',...Object.keys(ST)].filter(k=>k==='all'||cnt(k)).map(k=>`<button class="chip ${pf===k?'on':''}" data-act="pf" data-k="${k}">${k==='all'?'Todos':k==='fav'?'❤ Favoritas':ST[k]}<i>${cnt(k)}</i></button>`).join('')}</div><div id="pbg" class="gr">${pubGrid()}</div>${chfoot()}`}
 function pubD(i){const w=PUB.w[i],d=document.createElement('div');d.className='ov';d.style.zIndex=30;
  d.innerHTML=`<div class="sh">${w.c?`<div class="bgc" style="background-image:url('${esc(w.c)}')"></div>`:''}<div class="tb"><button class="ib" data-x="1" aria-label="Cerrar">${I('x')}</button></div><div class="hd"><div class="mini">${cov({title:w.t,cover:w.c})}</div><div class="hi2"><h2>${esc(w.t)}</h2><div class="meta">${esc(w.y)} · ${esc(w.p||'')}</div><div class="meta"><i class="dt" style="--sc:${SC[w.s]||'#999'}"></i>${ST[w.s]||''} · ${w.r||0}/${w.n}</div></div></div><div class="chips scroll gch">${(w.g||[]).map(g=>`<span class="chip">${esc(g)}</span>`).join('')}</div>${w.d?`<p class="syn" data-act="syn">${esc(w.d)}</p>`:''}${w.k?`<h4>Mi nota <b>★ ${w.k} / 10</b></h4><div class="bar"><b style="width:${w.k*10}%"></b></div>`:''}${w.rv?`<h4>Mi opinión</h4><div class="rv" style="margin-top:0">${rich(w.rv)}</div>`:''}</div>`;
  document.body.appendChild(d);d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))d.remove()}}
@@ -324,25 +332,34 @@ async function pubNow(loud){const tk=TK();if(!tk)return;const pr=location.hostna
  try{const g=await fetch(u,{headers:h}),sha=g.ok?(await g.json()).sha:undefined,r=await fetch(u,{method:'PUT',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify({message:'Actualiza biblioteca',content:btoa(unescape(encodeURIComponent(pubData()))),sha})});
   if(!r.ok)throw 0;S.lp=Date.now();try{localStorage.setItem('mt',JSON.stringify(S))}catch(e){}if(loud)toast('Publicado ✓');if(view==='list')render()}
  catch(e){toast('No se pudo publicar: revisa el token y la conexión')}}
+let DS={g:'',ord:null};
+const dsPool=()=>PUB.w.map((w,i)=>i).filter(i=>!DS.g||(PUB.w[i].g||[]).includes(DS.g));
+function dsShuf(){const a=dsPool();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}DS.ord=a}
+function vtabs(){return ROLE==='a2'?`<div class="vt"><button class="${view==='vh'?'on':''}" data-act="tab" data-t="vh">Descubrir</button><button class="${view==='pub'?'on':''}" data-act="tab" data-t="pub">Biblioteca</button></div>`:''}
+function chfoot(){return ROLE==='a1'?'<p class="sw"><small data-act="chrole">Cambiar de modo</small></p>':''}
+function roleV(){return `<div class="top">${logo('Bienvenido')}</div><h2 style="margin-top:28px">¿Cómo quieres entrar?</h2><div class="gm"><div class="gc2 gt0" data-act="role" data-k="a1"><span class="gi2">👀</span><div><b>Amigo 1</b><small>Solo ver la biblioteca de Lusher</small></div></div><div class="gc2 gt2" data-act="role" data-k="a2"><span class="gi2">📚</span><div><b>Amigo 2</b><small>Mi propia biblioteca, y también ver la de Lusher</small></div></div></div><p class="sw"><small>Puedes cambiar de modo cuando quieras.</small></p>`}
 function visH(){
- if(!PUB){pubLoad();return '<div class="top"><div><h1 class="br">📜 Alejandría</h1><div class="sub">Cargando…</div></div></div>'}
- if(PUB.err)return '<div class="top"><div><h1 class="br">📜 Alejandría</h1><div class="sub">Todavía no hay una biblioteca publicada (o no hay conexión).</div></div></div>';
+ if(!PUB){pubLoad();return `<div class="top">${logo('Cargando…')}</div>${vtabs()}`}
+ if(PUB.err)return `<div class="top">${logo('Sin conexión')}</div>${vtabs()}<div class="rv">Todavía no hay una biblioteca publicada (o no hay conexión).</div>`;
  const A=PUB.w.map((w,i)=>[w,i]),done=A.filter(([w])=>w.s==='completado').length,
  card=([w,i])=>`<div class="tc" data-act="pv" data-i="${i}"><div class="mini">${cov({title:w.t,cover:w.c})}${w.k?`<em class="rt">★ ${w.k}</em>`:''}</div><p>${esc(w.t)}</p><small>${esc(w.y)}</small></div>`,
- row=(t,l,k)=>l.length?sec(t,l.length,k)+`<div class="tr">${l.slice(0,20).map(card).join('')}</div>`:'',
- b=A.filter(([w])=>w.f||w.k).sort((a,c)=>(c[0].f-a[0].f)||c[0].k-a[0].k)[0],
- hero=b?`<div class="hero" data-act="pv" data-i="${b[1]}" style="cursor:pointer">${b[0].c?`<div class="hbg" style="background-image:url('${esc(b[0].c)}')"></div>`:''}<div class="hin"><div class="mini hc">${cov({title:b[0].t,cover:b[0].c})}</div><div class="hi"><span class="ey">Mi recomendación</span><h2>${esc(b[0].t)}</h2><small>${esc(b[0].y)}${b[0].k?' · ★ '+b[0].k+' / 10':''}</small>${b[0].d?`<p class="hs">${esc(b[0].d)}</p>`:''}<div class="hb"><span class="pri2">Ver detalles</span></div></div></div></div>`:'',
+ row=(t,l,k)=>l.length?sec(t,l.length,k)+`<div class="tr">${l.slice(0,20).map(card).join('')}</div>`:'',gcs={};
+ PUB.w.forEach(w=>(w.g||[]).forEach(g=>gcs[g]=(gcs[g]||0)+1));if(!DS.ord)dsShuf();
+ const gl=Object.entries(gcs).sort((a,b)=>b[1]-a[1]).slice(0,18).map(x=>x[0]),picks=DS.ord.slice(0,10).map(i=>[PUB.w[i],i]),
  gx=(PUB.gx||[]).filter(c=>c.i>=0),
  tiers=TR.map(([k,c])=>{const l=A.filter(([w])=>w.u===k);return l.length?`<div class="tr2"><b style="background:${c}">${k}</b><div>${l.map(([w,i])=>`<div class="mn" data-act="pv" data-i="${i}">${cov({title:w.t,cover:w.c})}</div>`).join('')}</div></div>`:''}).join(''),
  rv=A.filter(([w])=>w.rv).slice(0,6);
- return `<div class="top"><div><h1 class="br">📜 Alejandría</h1><div class="sub">La biblioteca de ${esc(PUB.owner)}</div></div></div>
+ return `<div class="top">${logo('Biblioteca de '+PUB.owner)}</div>${vtabs()}
  <div class="stats"><span><b>${PUB.w.length}</b> obras</span><span><b>${done}</b> leídas</span><span>Actualizada ${new Date(PUB.updated).toLocaleDateString('es')}</span></div>
  <div class="search" data-act="vsearch">${I('search',18)}<span>Buscar en su biblioteca…</span></div>
- ${hero}${row('❤ Recomendadas',A.filter(([w])=>w.f),'fav')}
+ <div class="sec"><h3>Descubrir</h3><button class="shuf" data-act="dshuf">${I('shuffle',15)} Otras al azar</button></div>
+ <div class="chips scroll"><button class="chip ${!DS.g?'on':''}" data-act="dg" data-k="">Todo</button>${gl.map(g=>`<button class="chip ${DS.g===g?'on':''}" data-act="dg" data-k="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+ ${picks.length?`<div class="tr">${picks.map(card).join('')}</div>`:'<small>No hay obras con ese género.</small>'}
+ ${row('❤ Recomendadas',A.filter(([w])=>w.f),'fav')}
  ${gx.length?sec('Mi gusto')+`<div class="tr">${gx.map(c=>{const w=PUB.w[c.i];return `<div class="tc" data-act="pv" data-i="${c.i}"><div class="mini">${cov({title:w.t,cover:w.c})}</div><p>${esc(c.l)}</p><small>${esc(w.t)}</small></div>`}).join('')}</div>`:''}
  ${row('⭐ Mejor puntuadas',A.filter(([w])=>w.k>=8).sort((a,c)=>c[0].k-a[0].k))}
  ${tiers?sec('Tier list')+tiers:''}
- ${rv.length?sec('Reseñas')+rv.map(([w,i])=>`<div class="rv" data-act="pv" data-i="${i}" style="cursor:pointer"><div class="rvh"><div class="mn" style="width:38px">${cov({title:w.t,cover:w.c})}</div><div><b>${esc(w.t)}</b><br><small>${w.k?'★ '+w.k+' / 10':esc(w.y)}</small></div></div><p style="margin:10px 0 0">${rich(w.rv)}</p></div>`).join(''):''}`}
+ ${rv.length?sec('Reseñas')+rv.map(([w,i])=>`<div class="rv" data-act="pv" data-i="${i}" style="cursor:pointer"><div class="rvh"><div class="mn" style="width:38px">${cov({title:w.t,cover:w.c})}</div><div><b>${esc(w.t)}</b><br><small>${w.k?'★ '+w.k+' / 10':esc(w.y)}</small></div></div><p style="margin:10px 0 0">${rich(w.rv)}</p></div>`).join(''):''}${chfoot()}`}
 async function backup(){const f=new File([JSON.stringify(S)],'alejandria-'+today()+'.json',{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Copia de Alejandría'});else{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click()}}catch(e){if(e.name==='AbortError')return}
  S.bk=Date.now();save();toast('Copia lista ✓');render()}
@@ -422,7 +439,11 @@ document.addEventListener('click',e=>{
  else if(a==='gosearch'){view='list';render();setTimeout(()=>{const q=$('#lq');if(q)q.focus()},60)}
  else if(a==='sqm')sqLoad(true);
  else if(a==='syn')t.classList.toggle('open');
- else if(a==='vall'){if(OW){filt=t.dataset.k;view='list'}else{pf=t.dataset.k;view='pub'}render()}
+ else if(a==='vall'){if(view==='vh'){pf=t.dataset.k;view='pub'}else{filt=t.dataset.k;view='list'}render()}
+ else if(a==='role'){try{localStorage.setItem('mt_role',t.dataset.k)}catch(e){}location.reload()}
+ else if(a==='chrole'){try{localStorage.setItem('mt_role','ask')}catch(e){}location.hash='';location.reload()}
+ else if(a==='dg'){DS.g=t.dataset.k;DS.ord=null;render()}
+ else if(a==='dshuf'){DS.ord=null;render()}
  else if(a==='vsearch'){view='pub';render();setTimeout(()=>{const q=$('#pbq');if(q)q.focus()},60)}
  else if(a==='pf'){pf=t.dataset.k;render()}
  else if(a==='pv')pubD(+t.dataset.i);
@@ -455,8 +476,9 @@ document.addEventListener('change',e=>{
  ask('Esto reemplaza tu biblioteca actual por la copia ('+d.w.length+' obras). ¿Continuar?',()=>{S=d;fix();save();render()})}catch(e){toast('Archivo no válido')}})}
  else if(t.dataset.f){const w=get(cur);w[t.dataset.f]=t.dataset.f==='reads'?Math.max(0,+t.value||0):t.value;save()}
 });
-{if(!OW)document.querySelector('nav').classList.add('v');const NV=OW?[['home','home','Inicio'],['list','list','Biblioteca'],['add','plus','Agregar'],['games','game','Juegos']]:[['vh','home','Inicio'],['pub','list','Biblioteca']];
-document.querySelector('nav').innerHTML='<div class="brand">📜 Alejandría</div>'+NV.map(([t,ic,l])=>t==='add'?`<button data-act="add" class="nadd"><span class="ni">${I(ic,22)}</span><span>${l}</span></button>`:`<button data-act="tab" data-t="${t}"><span class="ni">${I(ic,22)}</span><span>${l}</span></button>`).join('')}
+{const base=[['home','home','Inicio'],['list','list','Biblioteca'],['add','plus','Agregar'],['games','game','Juegos']],NV=ROLE==='dueno'?base:ROLE==='a2'?[...base,['vh','eye','Lusher']]:ROLE==='a1'?[['vh','home','Inicio'],['pub','list','Biblioteca']]:[],nv=document.querySelector('nav');
+nv.innerHTML='<div class="brand">'+logo()+'</div>'+NV.map(([t,ic,l])=>t==='add'?`<button data-act="add" class="nadd"><span class="ni">${I(ic,22)}</span><span>${l}</span></button>`:`<button data-act="tab" data-t="${t}"><span class="ni">${I(ic,22)}</span><span>${l}</span></button>`).join('');
+if(ROLE==='a1')nv.classList.add('v');if(!ROLE)nv.style.display='none'}
 document.documentElement.dataset.theme=S.th||'auto';try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if(S.ac)document.documentElement.style.setProperty('--ac',S.ac);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
